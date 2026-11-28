@@ -1,0 +1,4 @@
+Abdellah & Nada : complétez la fonction bfs(grille, depart, sorties) en retournant (chemin, cout, noeuds_explores, temps_ms).
+Aya & Houda : complétez la fonction ucs(grille, depart, sorties) avec le même format de retour.
+Fatima & Sara : testez astar avec moi et préparez l’optimisation (ex. comparer avec l’heuristique Euclidienne) + l'interface graphique.
+Aya  commence le schéma d’Architecture globale et le tableau comparatif théorique des 3 algorithmes.
