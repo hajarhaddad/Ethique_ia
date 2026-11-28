@@ -1,4 +1,30 @@
-Abdellah & Nada : complétez la fonction bfs(grille, depart, sorties) en retournant (chemin, cout, noeuds_explores, temps_ms).
-Aya & Houda : complétez la fonction ucs(grille, depart, sorties) avec le même format de retour.
-Fatima & Sara : testez astar avec moi et préparez l’optimisation (ex. comparer avec l’heuristique Euclidienne) + l'interface graphique.
-Aya  commence le schéma d’Architecture globale et le tableau comparatif théorique des 3 algorithmes.
+Bonsoir l’équipe ! 👋🔥
+On a tout validé pour démarrer le projet :
+📌 Sujet : Évacuation d’un bâtiment en cas d’incendie
+📅 Soutenance : Semaine du lundi 7 décembre 2026
+
+Pour que ce soit simple, rapide et conforme à la consigne de la prof (min. 2 personnes par algo), on travaille tous sur **1 seule carte officielle (bâtiment 10×10)** avec **3 algorithmes** : **BFS**, **UCS** et **A***.
+
+J’ai déjà préparé :
+✅ Les Étapes 1, 2 et 3 (Formulation, Description, Modélisation graphe/arbre + la carte 10×10).
+✅ Le fichier Python commun `evacuation_ia.py` avec la carte, les règles de fumée et notre algo A* déjà codé !
+
+Voici le rôle de chacun pour démarrer dès maintenant (objectif : que les 3 algos tournent pour Lundi soir) :
+
+1️⃣ Groupe BFS — Abdellah & Nada :
+• Complétez la fonction `bfs(grille, depart, sorties)` dans `evacuation_ia.py` (en gardant exactement le même retour : `chemin, cout, noeuds_explores, temps_ms`).
+• Préparez la partie théorie + complexité de BFS.
+• (Nada : mardi tu récupères les résultats des 3 algos pour faire les graphiques comparatifs & l’interprétation).
+
+2️⃣ Groupe UCS — Aya & Houda :
+• Complétez la fonction `ucs(grille, depart, sorties)` dans `evacuation_ia.py` (file de priorité `heapq` selon le coût `g(n)`).
+• Préparez la partie théorie + complexité de UCS.
+• Aya : schéma d’architecture globale  + tableau comparatif théorique.
+• Houda : maquette PowerPoint/Canva + limites/perspectives + montage vidéo à la fin.
+
+3️⃣ Groupe A* — Fatima, Sara & moi (Hajar) :
+• Le code de base de ALGORITHME A* 
+• Fatima : teste avec moi une 2ᵉ heuristique (Euclidienne vs Manhattan) pour l’Optimisation (Étape 7).
+• Sara : prépare l’interface graphique qui viendra appeler `bfs()`, `ucs()` et `astar()` (+ possibilité d'ajouter un feu en direct pour la démo).
+
+Je vous envoie le fichier `evacuation_ia.py` juste en dessous 👇 On se tient au courant demain soir de l’avancement. Bon démarrage à tous ! 💪🚀
