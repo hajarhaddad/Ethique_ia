@@ -1,7 +1,7 @@
 import heapq
 import time
 import copy
- 
+
 # ==========================================================
 # 1. CONVENTION & CARTE OFFICIELLE (Hajar)
 # 0 = Libre (coût 1) | 1 = Mur | 2 = Sortie | 3 = Feu | 4 = Fumée (coût 5)
@@ -57,3 +57,29 @@ def voisins_valides(grille, pos):
     return resultat
 
 
+
+
+
+# ==========================================================
+# 4. EMPLACEMENTS POUR LES 2 AUTRES GROUPES
+# ==========================================================
+def bfs(grille, depart, sorties):
+    """À implémenter par Abdellah & Nada (avec collections.deque)."""
+    pass
+
+def ucs(grille, depart, sorties):
+    """À implémenter par Aya & Houda (avec heapq sur le coût g(n))."""
+    pass
+
+
+# ==========================================================
+# 5. TEST RAPIDE DE A*
+# ==========================================================
+if __name__ == "__main__":
+    grille = appliquer_regles_fumee(grille_scenario_1)
+    chemin, cout, explores, temps = astar(grille, depart_1, sorties_1)
+    print("=== RÉSULTAT A* ===")
+    print(f"Chemin trouvé ({len(chemin)-1} pas) : {chemin}")
+    print(f"Coût total (sécurité) : {cout}")
+    print(f"Nœuds explorés : {explores}")
+    print(f"Temps d'exécution : {temps:.4f} ms")
