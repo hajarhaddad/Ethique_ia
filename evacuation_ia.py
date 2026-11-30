@@ -1,7 +1,7 @@
 import heapq
 import time
 import copy
-
+from collections import deque
 # ==========================================================
 # 1. CONVENTION & CARTE OFFICIELLE (Hajar)
 # 0 = Libre (coût 1) | 1 = Mur | 2 = Sortie | 3 = Feu | 4 = Fumée (coût 5)
@@ -63,10 +63,40 @@ def voisins_valides(grille, pos):
 # ==========================================================
 # 4. EMPLACEMENTS POUR LES 2 AUTRES GROUPES
 # ==========================================================
-def bfs(grille, depart, sorties):
-    """À implémenter par Abdellah & Nada (avec collections.deque)."""
-    pass
+def reconstruire_chemin(parents, but):
+    """Remonte les parents depuis la sortie jusqu'au départ."""
+    chemin = [but]
+    while parents[chemin[-1]] is not None:
+        chemin.append(parents[chemin[-1]])
+    chemin.reverse()
+    return chemin
 
+def cout_chemin(grille, chemin):
+    """Somme des coûts des cases dans lesquelles on entre (la case de départ n'est pas payée)."""
+    return sum(cout_case(grille[r][c]) for r, c in chemin[1:])
+
+
+def bfs(grille, depart, sorties):
+    """BFS (Abdellah & Nada) : file FIFO, minimise le NOMBRE de pas, ignore le coût de la fumée.
+    Retour : chemin, cout, noeuds_explores, temps_ms  (chemin = [] et cout = inf si aucune sortie)."""
+    debut = time.perf_counter()
+    buts = set(sorties)
+    frontiere = deque([depart])
+    parents = {depart: None}          # sert aussi d'ensemble des cases déjà vues
+    noeuds_explores = 0
+
+    while frontiere:
+        noeud = frontiere.popleft()
+        noeuds_explores += 1
+        if noeud in buts:
+            chemin = reconstruire_chemin(parents, noeud)
+            return chemin, cout_chemin(grille, chemin), noeuds_explores, (time.perf_counter() - debut) * 1000
+        for voisin in voisins_valides(grille, noeud):
+            if voisin not in parents:
+                parents[voisin] = noeud
+                frontiere.append(voisin)
+
+    return [], float("inf"), noeuds_explores, (time.perf_counter() - debut) * 1000
 def ucs(grille, depart, sorties):
     """À implémenter par Aya & Houda (avec heapq sur le coût g(n))."""
     pass
