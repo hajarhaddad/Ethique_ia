@@ -101,35 +101,8 @@ def bfs(grille, depart, sorties):
 
 
 def ucs(grille, depart, sorties):
-    """UCS (Aya & Houda) : file de priorité heapq sur g(n), minimise le COÛT total (évite la fumée).
-    Retour : chemin, cout, noeuds_explores, temps_ms  (chemin = [] et cout = inf si aucune sortie)."""
-    debut = time.perf_counter()
-    buts = set(sorties)
-    compteur = 0                                  # départage les égalités de coût dans le tas
-    frontiere = [(0, compteur, depart)]           # (g, ordre d'insertion, position)
-    meilleur_g = {depart: 0}
-    parents = {depart: None}
-    fermes = set()
-    noeuds_explores = 0
-
-    while frontiere:
-        g, _, noeud = heapq.heappop(frontiere)
-        if noeud in fermes:                       # ancienne entrée plus chère, on l'ignore
-            continue
-        fermes.add(noeud)
-        noeuds_explores += 1
-        if noeud in buts:                         # test du but au retrait -> chemin optimal
-            chemin = reconstruire_chemin(parents, noeud)
-            return chemin, g, noeuds_explores, (time.perf_counter() - debut) * 1000
-        for voisin in voisins_valides(grille, noeud):
-            nouveau_g = g + cout_case(grille[voisin[0]][voisin[1]])
-            if voisin not in fermes and nouveau_g < meilleur_g.get(voisin, float("inf")):
-                meilleur_g[voisin] = nouveau_g
-                parents[voisin] = noeud
-                compteur += 1
-                heapq.heappush(frontiere, (nouveau_g, compteur, voisin))
-
-    return [], float("inf"), noeuds_explores, (time.perf_counter() - debut) * 1000
+    """À implémenter par Aya & Houda (avec heapq sur le coût g(n))."""
+    pass
 
 
 # ==========================================================
@@ -142,7 +115,11 @@ if __name__ == "__main__":
         algos.append(("A*", astar))
 
     for nom, algo in algos:
-        chemin, cout, explores, temps = algo(grille, depart_1, sorties_1)
+        resultat = algo(grille, depart_1, sorties_1)
+        if resultat is None:                      # fonction encore vide (pass)
+            print(f"=== {nom} : pas encore implémenté ===\n")
+            continue
+        chemin, cout, explores, temps = resultat
         print(f"=== RÉSULTAT {nom} ===")
         print(f"Chemin trouvé ({len(chemin)-1} pas) : {chemin}")
         print(f"Coût total (sécurité) : {cout}")
