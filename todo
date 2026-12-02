@@ -1,30 +1,40 @@
 Bonsoir l’équipe ! 👋🔥
-On a tout validé pour démarrer le projet :
-📌 Sujet : Évacuation d’un bâtiment en cas d’incendie
-📅 Soutenance : Semaine du lundi 7 décembre 2026
 
-Pour que ce soit simple, rapide et conforme à la consigne de la prof (min. 2 personnes par algo), on travaille tous sur **1 seule carte officielle (bâtiment 10×10)** avec **3 algorithmes** : **BFS**, **UCS** et **A***.
 
-J’ai déjà préparé :
-✅ Les Étapes 1, 2 et 3 (Formulation, Description, Modélisation graphe/arbre + la carte 10×10).
-✅ Le fichier Python commun `evacuation_ia.py` avec la carte, les règles de fumée et notre algo A* déjà codé !
+1️⃣ Hajar (moi) — Étapes 1, 2, 3 & Théorie A* :
+• Finaliser mes 3 slides (Formulation, Description + carte 10x10, Modélisation Graphe & Arbre).
+• Rédiger la fiche théorique de A* (formule f=g+h, heuristique, complexité, éthique) sur le modèle du PDF BFS.
 
-Voici le rôle de chacun pour démarrer dès maintenant (objectif : que les 3 algos tournent pour Lundi soir) :
+2️⃣ Fatima — Optimisation & Heuristiques A* (Étape 7) :
+• En partant de `evacuation_complet.py`, ajouter une 2ᵉ heuristique dans `astar()` (Distance Euclidienne vs Manhattan).
+• Tester aussi le cas où un feu bloque une route pour montrer l’adaptation.
+• Préparer 1 à 2 slides pour l’Étape 7 (Optimisation + comparaison Manhattan vs Euclidienne).
 
-1️⃣ Groupe BFS — Abdellah & Nada :
-• Complétez la fonction `bfs(grille, depart, sorties)` dans `evacuation_ia.py` (en gardant exactement le même retour : `chemin, cout, noeuds_explores, temps_ms`).
-• Préparez la partie théorie + complexité de BFS.
-• (Nada : mardi tu récupères les résultats des 3 algos pour faire les graphiques comparatifs & l’interprétation).
+3️⃣ Sara — Interface Graphique & Démo Live (Étape 6) :
+• En partant de `evacuation_complet.py`, créer l’interface visuelle (Tkinter / Pygame / Streamlit) qui affiche la carte 10x10, les chemins BFS/UCS/A* et permet d’ajouter un feu en un clic pour la démo live.
+• Préparer 1 slide pour l’Étape 6 (outils utilisés + capture de l’interface).
 
-2️⃣ Groupe UCS — Aya & Houda :
-• Complétez la fonction `ucs(grille, depart, sorties)` dans `evacuation_ia.py` (file de priorité `heapq` selon le coût `g(n)`).
-• Préparez la partie théorie + complexité de UCS.
-• Aya : schéma d’architecture globale  + tableau comparatif théorique.
-• Houda : maquette PowerPoint/Canva + limites/perspectives + montage vidéo à la fin.
+4️⃣ Abdellah — Finalisation Slides BFS & Cas limites :
+• Extraire de votre PDF 2 slides courtes et visuelles pour BFS (Slide 1 : principe + UML + complexité ; Slide 2 : vos 2 images 10x10 + éthique) pour faciliter l'assemblage.
+• Vérifier dans `bfs()` le cas où toutes les sorties sont bloquées (aucun chemin trouvé) pour sécuriser la démo.
 
-3️⃣ Groupe A* — Fatima, Sara & moi (Hajar) :
-• Le code de base de ALGORITHME A* 
-• Fatima : teste avec moi une 2ᵉ heuristique (Euclidienne vs Manhattan) pour l’Optimisation (Étape 7).
-• Sara : prépare l’interface graphique qui viendra appeler `bfs()`, `ucs()` et `astar()` (+ possibilité d'ajouter un feu en direct pour la démo).
+5️⃣ Nada — Benchmarks, Graphiques & Interprétation (Étapes 8 & 9) :
+• Lancer dès maintenant `evacuation_complet.py` pour relever les chiffres exacts des 3 algos (Pas, Coût, Nœuds explorés, Temps ms) sur la carte normale + avec 1 feu bloquant le couloir.
+• Générer les graphiques comparatifs (histogrammes) pour l’Étape 8.
+• Rédiger l’interprétation critique des résultats pour l’Étape 9.
 
-Je vous envoie le fichier `evacuation_ia.py` juste en dessous 👇 On se tient au courant demain soir de l’avancement. Bon démarrage à tous ! 💪🚀
+6️⃣ Aya — Théorie UCS & Architecture Globale (Étapes 4 & 5) :
+• Rédiger la fiche/slides de UCS (principe heapq sur g(n), schéma/propriétés, complexité Big O, lien éthique — sur le même style que la fiche BFS).
+• Dessiner le schéma d’Architecture globale (Étape 5 : Carte -> Règles fumée -> Solveurs BFS/UCS/A* -> Interface & Métriques).
+
+7️⃣ Houda — Discussion/Perspectives (Étape 10) + Design Slides & Vidéo :
+• Rédiger la slide Étape 10 (Limites actuelles + Perspectives : 3D, capteurs IoT, guidage dynamique, foule).
+• Préparer dès maintenant le modèle PowerPoint/Canva avec la page de garde, le sommaire et les titres des 10 étapes.
+• (Samedi : assembler les slides reçues vendredi soir + enregistrer la vidéo démo de 2-3 min sur l’interface de Sara).
+
+📅 Planning du week-end :
+• Vendredi 4 déc  : Chacun envoie sa partie dans le dossier/groupe.
+• Samedi 5 déc : Houda assemble le PowerPoint final + monte la vidéo démo.
+• Dimanche 6 déc : Répétition générale en vocal (chacun présentera l’algorithme de son binôme + sa partie !).
+
+Je vous envoie `evacuation_complet.py` juste en dessous 👇 Bon courage à tous, on est presque au bout ! 💪🚀
