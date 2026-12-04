@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Évacuation d’un bâtiment – Démo live</title>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2430;--mute:#667085;--line:#d9d5cc;--wall:#2b3240;--free:#faf9f6;--smoke:#cfc6b4;--fire:#e4572e;--exit:#2e9e6b;--path:#1a6fd4;--seen:#bcd5f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--panel:#1c222c;--ink:#eceff4;--mute:#98a2b3;--line:#323b49;--wall:#0b0e13;--free:#242c38;--smoke:#5b5546;--seen:#2c4a73;--path:#5aa2ff}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.45}
+main{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 4px}
+p.sub{margin:0 0 14px;color:var(--mute);max-width:70ch}
+.layout{display:grid;grid-template-columns:minmax(280px,460px) 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:var(--line);padding:2px;border-radius:8px;user-select:none}
+.c{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3.2vw,20px);background:var(--free);cursor:pointer;position:relative}
+.c.w{background:var(--wall);cursor:default}
+.c.s{background:var(--smoke)}
+.c.f{background:var(--fire)}
+.c.x{background:var(--exit)}
+.c.seen:not(.p){box-shadow:inset 0 0 0 100px var(--seen);opacity:.95}
+.c.p{outline:3px solid var(--path);outline-offset:-3px;z-index:1}
+.c.p::after{content:"";width:28%;height:28%;border-radius:50%;background:var(--path);position:absolute}
+.c.w,.c.x,.c.f{cursor:default}
+.c .e{position:relative;z-index:2}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--path);color:#fff;border-color:var(--path)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--path);outline-offset:2px}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+tr.sel td{font-weight:600;background:color-mix(in srgb,var(--path) 14%,transparent)}
+.wrap{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.82rem;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+#msg{margin:10px 0 0;font-weight:600}
+.bad{color:var(--fire)}
+</style>
+</head>
+<body>
+<main>
+<h1>Évacuation d’un bâtiment en cas d’incendie</h1>
+<p class="sub">Cliquez sur une case libre pour y allumer un feu : la fumée se propage autour et les trois algorithmes recalculent le chemin vers la sortie.</p>
+<div class="layout">
+  <div class="card">
+    <div id="grid" role="grid" aria-label="Carte du bâtiment 10 sur 10"></div>
+    <div class="legend">
+      <span><i style="background:var(--wall)"></i>Mur</span>
+      <span><i style="background:var(--smoke)"></i>Fumée (coût 5)</span>
+      <span><i style="background:var(--fire)"></i>Feu</span>
+      <span><i style="background:var(--exit)"></i>Sortie</span>
+      <span><i style="background:var(--seen)"></i>Nœuds explorés</span>
+      <span><i style="background:var(--path)"></i>Chemin</span>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="row" id="algos">
+        <button data-a="bfs" aria-pressed="false">BFS</button>
+        <button data-a="ucs" aria-pressed="false">UCS</button>
+        <button data-a="astar" aria-pressed="true">A*</button>
+      </div>
+      <div class="row">
+        <label for="h">Heuristique de A* :</label>
+        <select id="h"><option value="manhattan">Manhattan</option><option value="euclid">Euclidienne</option></select>
+        <button id="reset">Réinitialiser la carte</button>
+      </div>
+      <div class="wrap">
+      <table>
+        <thead><tr><th>Algorithme</th><th>Pas</th><th>Coût</th><th>Nœuds explorés</th><th>Temps (ms)</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+      </div>
+      <p id="msg" role="status"></p>
+    </div>
+  </div>
+</div>
+</main>
+<script>
+// Convention : 0 libre | 1 mur | 2 sortie | 3 feu | 4 fumée (coût 5)
+const INIT=[
+[1,1,1,1,1,2,1,1,1,1],
+[1,0,0,1,0,0,0,0,0,1],
+[1,0,1,1,0,3,0,1,0,1],
+[1,0,0,0,0,0,0,1,0,1],
+[1,1,1,0,1,3,0,1,0,1],
+[1,0,0,0,0,0,0,0,0,2],
+[1,0,1,1,1,1,1,1,0,1],
+[1,0,0,0,1,0,0,0,0,1],
+[1,0,1,0,0,0,0,0,0,1],
+[1,1,1,1,1,1,1,1,1,1]];
+const DEPART=[8,1], SORTIES=[[0,5],[5,9]];
+let base=INIT.map(r=>r.slice()), algo="astar";
+const key=(r,c)=>r*10+c;
+
+// Règle SI/ALORS : case libre voisine d'un feu -> fumée
+function fumee(g){const o=g.map(r=>r.slice());
+ for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(g[r][c]===3)
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;
+   if(nr>=0&&nr<10&&nc>=0&&nc<10&&o[nr][nc]===0)o[nr][nc]=4;}
+ return o;}
+const cout=v=>v===4?5:1;
+function voisins(g,[r,c]){const res=[];
+ for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){const nr=r+dr,nc=c+dc;
+  if(nr>=0&&nr<10&&nc>=0&&nc<10&&g[nr][nc]!==1&&g[nr][nc]!==3)res.push([nr,nc]);}
+ return res;}
+const estSortie=([r,c])=>SORTIES.some(s=>s[0]===r&&s[1]===c);
+const hMan=([r,c])=>Math.min(...SORTIES.map(s=>Math.abs(r-s[0])+Math.abs(c-s[1])));
+const hEuc=([r,c])=>Math.min(...SORTIES.map(s=>Math.hypot(r-s[0],c-s[1])));
+function chemin(par,n){const p=[n];while(par.get(key(...p[0]))){p.unshift(par.get(key(...p[0])));}return p;}
+function coutChemin(g,p){return p.slice(1).reduce((s,[r,c])=>s+cout(g[r][c]),0);}
+const fin=(t0)=>performance.now()-t0;
+
+function bfs(g){const t0=performance.now(),par=new Map([[key(...DEPART),null]]),q=[DEPART],seen=[];let n=0;
+ while(q.length){const x=q.shift();n++;seen.push(x);
+  if(estSortie(x)){const p=chemin(par,x);return{p,c:coutChemin(g,p),n,t:fin(t0),seen};}
+  for(const v of voisins(g,x))if(!par.has(key(...v))){par.set(key(...v),x);q.push(v);}}
+ return{p:null,c:Infinity,n,t:fin(t0),seen};}
+
+// UCS (file de priorité sur g) et A* (priorité g+h) partagent la même boucle
+function prio(g,h){const t0=performance.now(),G=new Map([[key(...DEPART),0]]),par=new Map([[key(...DEPART),null]]),
+ vus=new Set(),seen=[],open=[[h?h(DEPART):0,0,DEPART]];let n=0,cpt=0;
+ while(open.length){open.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const [,,x]=open.shift();
+  if(vus.has(key(...x)))continue;vus.add(key(...x));n++;seen.push(x);
+  if(estSortie(x)){const p=chemin(par,x);return{p,c:G.get(key(...x)),n,t:fin(t0),seen};}
+  for(const v of voisins(g,x)){if(vus.has(key(...v)))continue;
+   const ng=G.get(key(...x))+cout(g[v[0]][v[1]]);
+   if(!G.has(key(...v))||ng<G.get(key(...v))){G.set(key(...v),ng);par.set(key(...v),x);open.push([ng+(h?h(v):0),++cpt,v]);}}}
+ return{p:null,c:Infinity,n,t:fin(t0),seen};}
+
+const ucs=g=>prio(g,null);
+const astar=g=>prio(g,document.getElementById("h").value==="euclid"?hEuc:hMan);
+const NOMS={bfs:"BFS",ucs:"UCS",astar:"A*"}, FN={bfs,ucs,astar};
+
+function render(){
+ const g=fumee(base),res={};
+ for(const a of ["bfs","ucs","astar"])res[a]=FN[a](g);
+ const gridEl=document.getElementById("grid");gridEl.innerHTML="";
+ const sel=res[algo],pset=new Set((sel.p||[]).map(p=>key(...p))),sset=new Set(sel.seen.map(p=>key(...p)));
+ for(let r=0;r<10;r++)for(let c=0;c<10;c++){
+  const v=g[r][c],d=document.createElement("div");
+  d.className="c "+({1:"w",2:"x",3:"f",4:"s"}[v]||"");
+  if(sset.has(key(r,c)))d.classList.add("seen");
+  if(pset.has(key(r,c)))d.classList.add("p");
+  let t="";if(r===DEPART[0]&&c===DEPART[1])t="🧍";else if(v===2)t="🚪";else if(v===3)t="🔥";
+  d.innerHTML='<span class="e">'+t+'</span>';
+  if(v!==1&&v!==2&&!(r===DEPART[0]&&c===DEPART[1]))d.onclick=()=>{base[r][c]=base[r][c]===3?0:3;render();};
+  d.setAttribute("role","gridcell");gridEl.appendChild(d);}
+ const tb=document.getElementById("tb");tb.innerHTML="";
+ for(const a of ["bfs","ucs","astar"]){const x=res[a],ok=x.p!==null;
+  const tr=document.createElement("tr");if(a===algo)tr.className="sel";
+  tr.innerHTML=`<td>${NOMS[a]}</td><td>${ok?x.p.length-1:"–"}</td><td>${ok?x.c:"∞"}</td><td>${x.n}</td><td>${x.t.toFixed(3)}</td>`;
+  tb.appendChild(tr);}
+ const m=document.getElementById("msg");
+ if(sel.p){m.className="";m.textContent=`${NOMS[algo]} : sortie atteinte en ${sel.p.length-1} pas, coût de sécurité ${sel.c}.`;}
+ else{m.className="bad";m.textContent="Aucune sortie accessible : toutes les routes sont bloquées par le feu. Retirez un feu en cliquant dessus.";}
+}
+document.querySelectorAll("#algos button").forEach(b=>b.onclick=()=>{algo=b.dataset.a;
+ document.querySelectorAll("#algos button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+document.getElementById("h").onchange=render;
+document.getElementById("reset").onclick=()=>{base=INIT.map(r=>r.slice());render();};
+render();
+</script>
+</body>
+</html>
