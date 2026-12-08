@@ -76,6 +76,10 @@ def cout_chemin(grille, chemin):
 def bfs(grille, depart, sorties):
     """File FIFO : minimise le nombre de pas, ignore le coût de la fumée."""
     debut = time.perf_counter()
+    r, c = depart
+    if not (0 <= r < len(grille) and 0 <= c < len(grille[0])) or grille[r][c] in (1, 3):
+        # Départ hors carte, dans un mur ou dans le feu : aucune évacuation possible.
+        return [], float("inf"), 0, (time.perf_counter() - debut) * 1000
     buts = set(sorties)
     frontiere = deque([depart])
     parents = {depart: None}
@@ -187,5 +191,5 @@ if __name__ == "__main__":
     print("-" * 65)
     for nom, algo in algos:
         chemin, cout, explores, temps = algo(grille, depart_1, sorties_1)
-        pas = len(chemin) - 1 if chemin else 0
-        print(f"{nom:<6} | {pas:<4} | {cout:<14} | {explores:<15} | {temps:.4f} ms")
+        pas = len(chemin) - 1 if chemin else "–"      # "–" = aucune sortie accessible
+        print(f"{nom:<6} | {pas!s:<4} | {cout:<14} | {explores:<15} | {temps:.4f} ms")

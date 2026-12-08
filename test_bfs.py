@@ -65,6 +65,28 @@ deux = [[2, 0, 0, 0, 0, 0, 2]]
 c, k, e, t = bfs(deux, (0, 2), [(0, 0), (0, 6)])
 verifier("deux sorties -> va à la plus proche (0,0)", c[-1] == (0, 0) and len(c) - 1 == 2)
 
+# ---------- 4. Toutes les sorties bloquées (sécurité de la démo) ----------
+feu_sorties = [ligne[:] for ligne in grille_scenario_1]
+feu_sorties[0][5] = 3
+feu_sorties[5][9] = 3
+c, k, e, t = bfs(appliquer_regles_fumee(feu_sorties), depart_1, sorties_1)
+verifier("carte 10x10, feu SUR les 2 sorties -> [] et coût infini, pas de plantage",
+         c == [] and k == float("inf") and e > 0)
+
+feu_devant = [ligne[:] for ligne in grille_scenario_1]
+feu_devant[1][5] = 3
+feu_devant[5][8] = 3
+c, k, e, t = bfs(appliquer_regles_fumee(feu_devant), depart_1, sorties_1)
+verifier("carte 10x10, feu DEVANT les 2 sorties -> [] et coût infini", c == [] and k == float("inf"))
+
+c, k, e, t = bfs(grille, depart_1, [])
+verifier("liste de sorties vide -> [] et coût infini", c == [] and k == float("inf"))
+
+feu_depart = [ligne[:] for ligne in grille]
+feu_depart[8][1] = 3
+c, k, e, t = bfs(feu_depart, depart_1, sorties_1)
+verifier("feu sur la case de départ -> pas de chemin, 0 noeud exploré", c == [] and e == 0)
+
 carte_originale = [ligne[:] for ligne in grille]
 bfs(grille, depart_1, sorties_1)
 verifier("bfs ne modifie pas la grille", grille == carte_originale)
